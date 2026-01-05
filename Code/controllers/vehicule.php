@@ -105,7 +105,7 @@ $offset = ($page - 1) * $limit;
 $recherche = $_POST['recherche'] ?? null;
  
 
-$listeVehicules = $vehicule->getVehiculesDisponibles($limit, $offset, $recherche);
+$listeVehiculesPag = $vehicule->getVehiculesDisponibles($limit, $offset, $recherche);
 $totalVehicules = $vehicule->countVehiculesDisponibles($recherche);
 $totalPages = ceil($totalVehicules / $limit);
 

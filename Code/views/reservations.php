@@ -1,6 +1,7 @@
 <?php
 
 session_start();
+require_once "../controllers/reservation.php";
 
 if (!isset($_SESSION['user_id'])) {
     header("Location: login.php");
@@ -57,20 +58,14 @@ if (!isset($_SESSION['user_id'])) {
             
             <div class="flex gap-4">
                 <div class="bg-white px-6 py-3 rounded-2xl shadow-sm border border-gray-100 text-center">
-                    <span class="block text-2xl font-black text-amber-500">12</span>
+                    <span class="block text-2xl font-black text-amber-500"><?=$nbReserEnAtt ?></span>
                     <span class="text-[10px] uppercase font-bold text-gray-400 tracking-widest">En Attente</span>
                 </div>
                 <div class="bg-white px-6 py-3 rounded-2xl shadow-sm border border-gray-100 text-center">
-                    <span class="block text-2xl font-black text-blue-500">85</span>
+                    <span class="block text-2xl font-black text-blue-500"><?= $nbResCeMois ?></span>
                     <span class="text-[10px] uppercase font-bold text-gray-400 tracking-widest">Ce mois-ci</span>
                 </div>
             </div>
-        </div>
-
-        <div class="flex gap-4 mb-6">
-            <button class="px-5 py-2 bg-emerald-600 text-white rounded-lg font-bold text-sm">Toutes</button>
-            <button class="px-5 py-2 bg-white text-gray-500 border border-gray-200 rounded-lg font-bold text-sm hover:bg-gray-50">En attente</button>
-            <button class="px-5 py-2 bg-white text-gray-500 border border-gray-200 rounded-lg font-bold text-sm hover:bg-gray-50">Confirmées</button>
         </div>
 
         <div class="bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden">
@@ -85,50 +80,63 @@ if (!isset($_SESSION['user_id'])) {
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-50">
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-8 py-5">
-                            <span class="font-bold text-gray-800 block">Ahmed Alaoui</span>
-                            <span class="text-xs text-emerald-600 font-medium">Dacia Logan (2024)</span>
-                        </td>
-                        <td class="px-8 py-5">
-                            <div class="text-xs text-gray-600">
-                                <p><i class="far fa-calendar-plus mr-1 text-gray-400"></i> 15 Jan. 2026</p>
-                                <p><i class="far fa-calendar-minus mr-1 text-gray-400"></i> 18 Jan. 2026</p>
-                            </div>
-                        </td>
-                        <td class="px-8 py-5 text-center">
-                            <span class="bg-amber-100 text-amber-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter">En attente</span>
-                        </td>
-                        <td class="px-8 py-5 font-bold text-gray-700">750 DH</td>
-                        <td class="px-8 py-5 text-right space-x-2">
-                            <button title="Accepter" class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all">
-                                <i class="fas fa-check"></i>
-                            </button>
-                            <button title="Refuser" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-all">
-                                <i class="fas fa-times"></i>
-                            </button>
-                        </td>
-                    </tr>
-
-                    <tr class="hover:bg-gray-50 transition-colors">
-                        <td class="px-8 py-5">
-                            <span class="font-bold text-gray-800 block">Sara Idrissi</span>
-                            <span class="text-xs text-emerald-600 font-medium">Range Rover Evoque</span>
-                        </td>
-                        <td class="px-8 py-5">
-                            <div class="text-xs text-gray-600">
-                                <p><i class="far fa-calendar-check mr-1 text-emerald-400"></i> 02 Jan. 2026</p>
-                                <p><i class="far fa-calendar-minus mr-1 text-gray-400"></i> 05 Jan. 2026</p>
-                            </div>
-                        </td>
-                        <td class="px-8 py-5 text-center">
-                            <span class="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter">Confirmée</span>
-                        </td>
-                        <td class="px-8 py-5 font-bold text-gray-700">2,850 DH</td>
-                        <td class="px-8 py-5 text-right">
-                            <button class="text-gray-400 hover:text-gray-600 px-2"><i class="fas fa-ellipsis-v"></i></button>
-                        </td>
-                    </tr>
+                    <?php foreach($listeReservs as $reserv){ ?>
+                            <?php
+                                $statut = null;
+                                $color = null;
+                                if($reserv['statut'] == 'En Attente'){
+                                    $statut = 'En Attente';
+                                    $color = 'amber';
+                                }elseif($reserv['statut'] == 'Approuvee'){
+                                    $statut = 'Comfirmée';
+                                    $color = 'emerald';
+                                }else{
+                                    $statut = 'Refusée';
+                                    $color = 'red';
+                                }
+                            ?>
+                        <tr class="hover:bg-gray-50 transition-colors">
+                            <td class="px-8 py-5">
+                                <span class="font-bold text-gray-800 block"><?= $reserv['nom'] ?></span>
+                                <span class="text-xs text-emerald-600 font-medium"><?= $reserv['marque'] ." ". $reserv['modele']?></span>
+                            </td>
+                        <?php if($reserv['statut'] == 'Approuvee'){ ?>    
+                            <td class="px-8 py-5">
+                                <div class="text-xs text-gray-600">
+                                    <p><i class="far fa-calendar-check mr-1 text-emerald-400"></i> <?= date('d M Y', strtotime($reserv['date_fin'])) ?></p>
+                                    <p><i class="far fa-calendar-minus mr-1 text-gray-400"></i> <?= date('d M Y', strtotime($reserv['date_fin'])) ?></p>
+                                </div>
+                            </td>
+                        <?php }else{ ?>
+                            <td class="px-8 py-5">
+                                <div class="text-xs text-gray-600">
+                                    <p><i class="far fa-calendar-plus mr-1 text-gray-400"></i> <?= date('d M Y', strtotime($reserv['date_debut'])) ?></p>
+                                    <p><i class="far fa-calendar-minus mr-1 text-gray-400"></i> <?= date('d M Y', strtotime($reserv['date_fin'])) ?></p>
+                                </div>
+                            </td>
+                        <?php } ?>
+                            <td class="px-8 py-5 text-center">
+                                <span class="bg-<?= $color ?>-100 text-<?= $color ?>-700 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-tighter"><?= $statut ?></span>
+                            </td>
+                            <td class="px-8 py-5 font-bold text-gray-700"><?=$reserv['prix_jour'] ?> DH</td>
+                            <form method="POST">
+                                <?php if($statut == 'En Attente'){ ?>
+                                    <td class="px-8 py-5 text-right space-x-2">
+                                        <button value="<?= $reserv['id_reservation'] ?>" name="accepter" title="Accepter" class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        <button value="<?= $reserv['id_reservation'] ?>" name="refuser" title="Refuser" class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white transition-all">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </td>
+                                <?php }else{ ?>
+                                        <td class="px-8 py-5 text-right">
+                                        <button class="text-gray-400 hover:text-gray-600 px-2"><i class="fas fa-ellipsis-v"></i></button>
+                                <?php } ?>
+                            </form>
+                            </td>
+                        </tr>
+                    <?php } ?>
                 </tbody>
             </table>
         </div>

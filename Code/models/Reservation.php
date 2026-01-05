@@ -29,15 +29,47 @@ class Reservation extends BaseModel{
     }
 
     public function getAll(){
+        $requete = "SELECT r.*, u.nom, v.marque, v.modele ,v.prix_jour
+                    FROM reservations r, utilisateurs u, vehicules v 
+                    where r.id_client = u.id_utilisateur
+                    AND r.id_vehi = v.id_vehicule;";
+        $stmt = $this->db->prepare($requete);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC); 
 
     }
 
-    public function refuserReservation(){
+    public function getReservByStatut($statut){
+        $requete = "SELECT * FROM reservations WHERE statut = :st;";
+        $stmt = $this->db->prepare($requete);
+        $stmt->bindParam(":st", $statut);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     }
 
-    public function approuverReservation(){
+    public function getReservCeMois(){
+        $requete =" SELECT * FROM reservations WHERE MONTH(date_reservation) = MONTH(CURRENT_DATE())
+                    AND YEAR(date_reservation) = YEAR(CURRENT_DATE())";
+        $stmt = $this->db->prepare($requete);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
+    public function refuserReservation($id){
+        $requete = "UPDATE reservations SET statut = :st WHERE id_reservation = :idR;";
+        $stmt = $this->db->prepare($requete);
+        $stmt->bindParam(":idR", $id);
+        $stmt->bindValue(":st", "Refusee");
+        $stmt->execute();
+    }
+
+    public function approuverReservation($id){
+        $requete = "UPDATE reservations SET statut = :st WHERE id_reservation = :idR;";
+        $stmt = $this->db->prepare($requete);
+        $stmt->bindParam(":idR", $id);
+        $stmt->bindValue(":st", "Approuvee");
+        $stmt->execute();
     }
 
     public function reserver(){

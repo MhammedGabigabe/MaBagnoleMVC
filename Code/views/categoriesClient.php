@@ -85,7 +85,7 @@ if (!isset($_SESSION['user_id'])) {
         </header>
         <form method="POST" action="detailsVehicule.php">
             <div id="vehicules-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <?php foreach ($listeVehicules as $vehicule){ ?>
+                <?php foreach ($listeVehiculesPag as $vehicule){ ?>
                     <button name="deatilsVehicule" type="submit" value="<?= $vehicule['id_vehicule'] ?>" class="group bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-xl transition-all">
                         <div class="relative h-60">
                             <img src="<?= $vehicule['image'] ?>" class="w-full h-full object-cover">
